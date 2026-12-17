@@ -2,7 +2,11 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TREINO PRO" />
+  <meta name="theme-color" content="#111111" />
   <title>Treino & Evolução — App Academia</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -28,7 +32,7 @@
       --skip-text: #92400e;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
@@ -42,7 +46,7 @@
     .wrap {
       max-width: 920px;
       margin: 0 auto;
-      padding: 20px 16px 56px;
+      padding: calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
     }
 
     .topbar {
@@ -138,10 +142,10 @@
       color: var(--ink);
       border: 1.5px solid var(--border);
       border-radius: 10px;
-      padding: 12px 10px;
+      padding: 12px 8px;
       font-family: 'Roboto', sans-serif;
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.86rem;
       cursor: pointer;
       transition: all 0.15s ease;
     }
@@ -162,7 +166,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 18px;
+      padding: 16px;
       margin-bottom: 16px;
     }
 
@@ -174,7 +178,7 @@
     .card-title {
       margin: 0 0 12px;
       font-weight: 900;
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       text-transform: uppercase;
       letter-spacing: 0.03em;
       display: flex;
@@ -192,9 +196,16 @@
       margin-bottom: 12px;
     }
 
+    .url-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
     label {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.03em;
@@ -202,15 +213,16 @@
       margin-bottom: 5px;
     }
 
+    /* 16px evita zoom automático indesejado no iOS Safari */
     input, select, textarea {
       width: 100%;
-      padding: 10px 12px;
+      padding: 11px 12px;
       border-radius: 8px;
       border: 1.5px solid var(--border);
       background: #ffffff;
       color: var(--ink);
       font-family: 'Roboto', sans-serif;
-      font-size: 0.92rem;
+      font-size: 16px;
       font-weight: 400;
     }
 
@@ -222,7 +234,8 @@
     button {
       font-family: 'Roboto', sans-serif;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
+      min-height: 40px;
       border: none;
       border-radius: 8px;
       padding: 10px 14px;
@@ -258,8 +271,9 @@
     }
 
     .btn-sm {
+      min-height: 36px;
       padding: 7px 11px;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
     }
 
     .timer-panel {
@@ -406,9 +420,18 @@
 
     .kpis {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
       margin-bottom: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .kpis { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    @media (max-width: 560px) {
+      .url-grid { grid-template-columns: 1fr; }
+      .nav-btn { font-size: 0.78rem; padding: 10px 6px; }
     }
 
     .kpi {
@@ -426,7 +449,7 @@
     }
 
     .kpi-val {
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       font-weight: 900;
       color: var(--ink);
       margin-top: 2px;
@@ -436,7 +459,7 @@
 
     .charts-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 14px;
       margin-top: 12px;
     }
@@ -491,8 +514,11 @@
 
     .toast {
       position: fixed;
-      bottom: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom));
       right: 16px;
+      left: 16px;
+      max-width: 420px;
+      margin-left: auto;
       background: var(--ink);
       color: #ffffff;
       border-left: 4px solid var(--orange-bright);
@@ -528,12 +554,12 @@
         <span>Conexão Google Sheets <span class="accent">(Apps Script Web App)</span></span>
         <button type="button" class="btn-outline btn-sm" onclick="alternarCaixaConexao()">Ocultar</button>
       </div>
-      <div class="grid" style="margin-bottom:0; align-items:end;">
-        <div style="grid-column: span 2;">
+      <div class="url-grid">
+        <div>
           <label for="webAppUrlInput">URL do Aplicativo da Web (/exec)</label>
           <input id="webAppUrlInput" type="url" placeholder="https://script.google.com/macros/s/SEU_ID/exec" />
         </div>
-        <div style="display:flex; gap:8px;">
+        <div>
           <button type="button" class="btn-black" onclick="salvarUrlConexao()">Salvar URL</button>
         </div>
       </div>
