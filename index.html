@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Treino & Evolução — App Academia</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,400&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --surface-soft: #f8f9fa;
+      --surface-orange: #fff7ed;
+      --ink: #111111;
+      --ink-muted: #525252;
+      --orange: #ea580c;
+      --orange-bright: #f97316;
+      --orange-dark: #c2410c;
+      --border: #e5e7eb;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --skip-bg: #fffbeb;
+      --skip-text: #92400e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 400;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--ink);
+      margin-bottom: 18px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 2px solid var(--orange);
+      background: var(--surface-soft);
+    }
+
+    .avatar-placeholder {
+      width: 52px;
+      height: 52px;
+      border-radius: 999px;
+      border: 2px solid var(--ink);
+      background: var(--surface-orange);
+      color: var(--orange);
+      font-weight: 900;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    h1 {
+      margin: 0;
+      font-weight: 900;
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    h1 span { color: var(--orange); }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      font-weight: 300;
+      color: var(--ink-muted);
+    }
+
+    .sync-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sync-status {
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .sync-status.ok {
+      background: var(--surface-orange);
+      border-color: var(--orange);
+      color: var(--orange-dark);
+      font-weight: 700;
+    }
+
+    .nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .nav-btn {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 10px;
+      font-family: 'Roboto', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--orange);
+      color: var(--orange);
+    }
+
+    .nav-btn.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+      box-shadow: inset 0 -3px 0 var(--orange-bright);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card-orange {
+      border-color: var(--orange);
+      background: var(--surface-orange);
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-weight: 900;
+      font-size: 1.05rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title .accent { color: var(--orange); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      font-family: 'Roboto', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 400;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--orange);
+    }
+
+    button {
+      font-family: 'Roboto', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: transform 0.05s ease, opacity 0.15s ease;
+    }
+
+    button:active { transform: scale(0.99); }
+    button:hover { opacity: 0.92; }
+
+    .btn-orange {
+      background: var(--orange);
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .btn-black {
+      background: var(--ink);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+    }
+
+    .btn-outline-orange {
+      background: #ffffff;
+      color: var(--orange);
+      border: 1.5px solid var(--orange);
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 0.8rem;
+    }
+
+    .timer-panel {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 16px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: #ffffff;
+      margin-bottom: 14px;
+    }
+
+    .timer-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--orange-bright);
+      text-transform: uppercase;
+    }
+
+    .timer-clock {
+      font-weight: 900;
+      font-size: 2.1rem;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+    }
+
+    .timer-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .item-card {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #ffffff;
+    }
+
+    .item-card.cardio-item {
+      border-left: 5px solid var(--orange);
+    }
+
+    .item-card.status-feito {
+      border-color: #10b981;
+      background: #f0fdf4;
+    }
+
+    .item-card.status-pulado {
+      border-color: var(--orange);
+      background: #fff7ed;
+    }
+
+    .item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .item-name {
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: var(--ink);
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+
+    .pill.orange {
+      background: var(--surface-orange);
+      border-color: var(--orange);
+      color: var(--orange-dark);
+    }
+
+    .pill.feito {
+      background: var(--ok-bg);
+      border-color: #10b981;
+      color: var(--ok-text);
+    }
+
+    .pill.pulado {
+      background: var(--skip-bg);
+      border-color: var(--orange-bright);
+      color: var(--skip-text);
+    }
+
+    .item-specs {
+      margin-top: 6px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .item-obs {
+      margin-top: 4px;
+      font-size: 0.82rem;
+      font-weight: 300;
+      color: var(--ink-muted);
+    }
+
+    .item-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .media-frame {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #111111;
+    }
+
+    .media-frame img,
+    .media-frame video,
+    .media-frame iframe {
+      display: block;
+      width: 100%;
+      max-height: 270px;
+      object-fit: contain;
+      border: 0;
+    }
+
+    .media-frame iframe { height: 220px; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--surface-soft);
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .kpi-val {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .kpi-val.orange { color: var(--orange); }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .chart-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #ffffff;
+    }
+
+    .chart-title {
+      font-size: 0.85rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      color: var(--ink);
+    }
+
+    .history-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: var(--surface-soft);
+    }
+
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-weight: 700;
+    }
+
+    .history-details {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .hidden { display: none; }
+
+    .empty {
+      text-align: center;
+      padding: 20px;
+      color: var(--ink-muted);
+      font-weight: 400;
+      font-size: 0.9rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: var(--ink);
+      color: #ffffff;
+      border-left: 4px solid var(--orange-bright);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      z-index: 999;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.16);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand-left">
+        <div id="avatarContainer" class="avatar-placeholder">AT</div>
+        <div>
+          <h1>TREINO <span>PRO</span></h1>
+          <p class="subtitle">Fichas, cardio, histórico, peso &amp; IMC sincronizados com Google Sheets</p>
+        </div>
+      </div>
+
+      <div class="sync-box">
+        <span id="syncBadge" class="sync-status">Aguardando URL</span>
+        <button type="button" class="btn-outline btn-sm" onclick="alternarCaixaConexao()">⚙ Link</button>
+        <button type="button" class="btn-orange btn-sm" onclick="sincronizarTudo()">↻ Sincronizar</button>
+      </div>
+    </header>
+
+    <div id="conexaoCard" class="card card-orange">
+      <div class="card-title">
+        <span>Conexão Google Sheets <span class="accent">(Apps Script Web App)</span></span>
+        <button type="button" class="btn-outline btn-sm" onclick="alternarCaixaConexao()">Ocultar</button>
+      </div>
+      <div class="grid" style="margin-bottom:0; align-items:end;">
+        <div style="grid-column: span 2;">
+          <label for="webAppUrlInput">URL do Aplicativo da Web (/exec)</label>
+          <input id="webAppUrlInput" type="url" placeholder="https://script.google.com/macros/s/SEU_ID/exec" />
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-black" onclick="salvarUrlConexao()">Salvar URL</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button type="button" id="navTreinar" class="nav-btn active" onclick="mudarVisao('treinar')">1. Treinar Agora</button>
+      <button type="button" id="navHistorico" class="nav-btn" onclick="mudarVisao('historico')">2. Histórico &amp; Peso/IMC</button>
+      <button type="button" id="navFichas" class="nav-btn" onclick="mudarVisao('fichas')">3. Fichas &amp; Perfil</button>
+    </nav>
+
+    <section id="viewTreinar">
+      <div class="card">
+        <div class="grid" style="align-items:end;">
+          <div>
+            <label for="fichaTreinoSelect">Ficha do Dia (A, B, C...)</label>
+            <select id="fichaTreinoSelect"></select>
+          </div>
+          <div>
+            <label>Meta Semanal da Ficha</label>
+            <div id="metaSemanalInfo" style="padding:10px 0; font-weight:700; color:var(--orange);">—</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-outline btn-sm" onclick="limparChecksSessao()">Limpar Checks</button>
+          </div>
+        </div>
+
+        <div class="timer-panel">
+          <div>
+            <div class="timer-label">Tempo Corrido da Sessão</div>
+            <div id="timerDisplay" class="timer-clock">00:00:00</div>
+          </div>
+          <div class="timer-actions">
+            <button type="button" class="btn-orange" onclick="iniciarTimer()">▶ Iniciar / Retomar</button>
+            <button type="button" class="btn-outline" onclick="pausarTimer()">❚❚ Pausar</button>
+            <button type="button" class="btn-outline-orange" onclick="zerarTimer()">↺ Zerar</button>
+          </div>
+        </div>
+
+        <div id="resumoTreinoAtual" style="font-size:0.88rem; font-weight:700; margin-bottom:12px;"></div>
+        <div id="listaTreinoAtual"></div>
+
+        <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+          <button type="button" class="btn-orange" onclick="finalizarESalvarTreino()">✔ Finalizar e Salvar Treino na Planilha</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="viewHistorico" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>Registro de Peso &amp; <span class="accent">IMC</span></span>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi">
+            <div class="kpi-label">Último Peso</div>
+            <div id="kpiPeso" class="kpi-val">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Altura (Perfil)</div>
+            <div id="kpiAltura" class="kpi-val">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">IMC Atual</div>
+            <div id="kpiImc" class="kpi-val orange">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Classificação</div>
+            <div id="kpiClassificacao" class="kpi-val" style="font-size:1rem;">—</div>
+          </div>
+        </div>
+
+        <form id="formPeso" onsubmit="handleRegistrarPeso(event)">
+          <div class="grid">
+            <div>
+              <label for="pesoData">Data</label>
+              <input id="pesoData" type="date" required />
+            </div>
+            <div>
+              <label for="pesoKg">Peso (kg)</label>
+              <input id="pesoKg" type="number" step="0.1" min="20" max="350" placeholder="Ex: 80.5" required />
+            </div>
+            <div>
+              <label for="pesoObs">Observação</label>
+              <input id="pesoObs" type="text" placeholder="Ex: Em jejum" />
+            </div>
+            <div style="display:flex; align-items:end;">
+              <button type="submit" class="btn-orange" style="width:100%;">+ Salvar Peso e Calcular IMC</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="charts-grid">
+          <div class="chart-box">
+            <div class="chart-title">Evolução do Peso (kg)</div>
+            <canvas id="chartPeso"></canvas>
+          </div>
+          <div class="chart-box">
+            <div class="chart-title">Evolução do IMC</div>
+            <canvas id="chartImc"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Histórico de <span class="accent">Dias Treinados</span></span>
+        </div>
+        <div id="listaHistorico"></div>
+      </div>
+    </section>
+
+    <section id="viewFichas" class="hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>Criar Ficha <span class="accent">(A, B, C...)</span></span>
+        </div>
+        <form id="formFicha" onsubmit="handleCriarFicha(event)">
+          <div class="grid">
+            <div>
+              <label for="fichaCodigo">Código (A, B, C...)</label>
+              <input id="fichaCodigo" type="text" placeholder="Ex: D" required />
+            </div>
+            <div>
+              <label for="fichaNome">Nome da Ficha</label>
+              <input id="fichaNome" type="text" placeholder="Ex: Ficha D" required />
+            </div>
+            <div>
+              <label for="fichaFoco">Foco</label>
+              <input id="fichaFoco" type="text" placeholder="Ex: Full Body e Cardio" />
+            </div>
+            <div>
+              <label for="fichaVezes">Vezes por Semana</label>
+              <input id="fichaVezes" type="number" min="1" max="7" value="2" required />
+            </div>
+          </div>
+          <button type="submit" class="btn-black">+ Salvar Ficha na Planilha</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Adicionar Exercício ou <span class="accent">Cardio</span> à Ficha</span>
+        </div>
+        <form id="formVincular" onsubmit="handleVincularExercicio(event)">
+          <div class="grid">
+            <div>
+              <label for="vincFichaSelect">Ficha</label>
+              <select id="vincFichaSelect" required></select>
+            </div>
+            <div>
+              <label for="vincExercicioSelect">Exercício / Cardio (Catálogo)</label>
+              <select id="vincExercicioSelect" onchange="aoSelecionarExercicioCatalogo()" required></select>
+            </div>
+            <div>
+              <label>Tipo Detectado</label>
+              <div style="padding-top:6px;">
+                <span id="badgeTipoDetectado" class="pill">Musculação</span>
+              </div>
+            </div>
+            <div>
+              <label for="vincOrdem">Ordem</label>
+              <input id="vincOrdem" type="number" min="1" value="1" />
+            </div>
+          </div>
+
+          <div id="camposMusculacao" class="grid">
+            <div>
+              <label for="vincSeries">Séries</label>
+              <input id="vincSeries" type="number" min="1" value="3" />
+            </div>
+            <div>
+              <label for="vincReps">Repetições</label>
+              <input id="vincReps" type="text" value="10-12" />
+            </div>
+            <div>
+              <label for="vincCarga">Carga Padrão</label>
+              <input id="vincCarga" type="text" placeholder="Ex: 30kg" />
+            </div>
+          </div>
+
+          <div id="camposCardio" class="grid hidden">
+            <div>
+              <label for="vincTempoMin">Tempo Alvo de Corrida (min)</label>
+              <input id="vincTempoMin" type="number" min="1" step="1" placeholder="Ex: 20" />
+            </div>
+            <div>
+              <label for="vincVelKmh">Velocidade Média Alvo (km/h)</label>
+              <input id="vincVelKmh" type="number" min="0.5" step="0.1" placeholder="Ex: 9.5" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-orange">+ Vincular na Ficha</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Perfil <span class="accent">(Altura, Meta &amp; Foto)</span></span>
+        </div>
+        <form id="formPerfil" onsubmit="handleSalvarPerfil(event)">
+          <div class="grid">
+            <div>
+              <label for="perfilAltura">Altura (metros)</label>
+              <input id="perfilAltura" type="number" step="0.01" min="1.0" max="2.5" placeholder="Ex: 1.75" required />
+            </div>
+            <div>
+              <label for="perfilMeta">Meta de Peso (kg)</label>
+              <input id="perfilMeta" type="number" step="0.1" min="20" max="350" placeholder="Ex: 76.0" />
+            </div>
+            <div>
+              <label for="perfilFoto">URL da Foto de Perfil</label>
+              <input id="perfilFoto" type="url" placeholder="https://..." />
+            </div>
+          </div>
+          <button type="submit" class="btn-black">Salvar Perfil</button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DEFAULT_WEB_APP_URL = "";
+    const STORAGE_KEY = "treino_pro_state_v1";
+
+    let state = loadState();
+    let timerId = null;
+    let mediaOpen = {};
+    let chartPesoInstance = null;
+    let chartImcInstance = null;
+    let caixaConexaoForcada = false;
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try { return JSON.parse(saved); } catch (e) {}
+      }
+      return {
+        webAppUrl: DEFAULT_WEB_APP_URL,
+        fichaSelecionadaId: "F-A",
+        segundosCorridos: 0,
+        statusSessao: {},
+        cargaSessao: {},
+        velSessao: {},
+        dados: {
+          perfil: { altura_m: 1.75, meta_peso_kg: "", foto_url: "" },
+          fichas: [
+            { ficha_id: "F-A", codigo: "A", nome_ficha: "Ficha A", foco: "Peito, Tríceps e Cardio", vezes_semana: 2, ativa: "SIM" }
+          ],
+          exercicios: [],
+          fichaExercicios: [],
+          historico: [],
+          pesoImc: []
+        }
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function setSyncStatus(text, isOk = false) {
+      const badge = document.getElementById("syncBadge");
+      badge.textContent = text;
+      badge.className = isOk ? "sync-status ok" : "sync-status";
+    }
+
+    function atualizarVisibilidadeConexao() {
+      const card = document.getElementById("conexaoCard");
+      const temUrl = !!(state.webAppUrl && state.webAppUrl.trim());
+      card.classList.toggle("hidden", temUrl && !caixaConexaoForcada);
+    }
+
+    function alternarCaixaConexao() {
+      caixaConexaoForcada = !caixaConexaoForcada;
+      atualizarVisibilidadeConexao();
+    }
+
+    function salvarUrlConexao() {
+      const url = document.getElementById("webAppUrlInput").value.trim();
+      state.webAppUrl = url;
+      caixaConexaoForcada = false;
+      saveState();
+      atualizarVisibilidadeConexao();
+      showToast(url ? "URL salva e ocultada!" : "URL limpa.");
+      if (url) sincronizarTudo();
+    }
+
+    async function apiGet() {
+      if (!state.webAppUrl) throw new Error("Informe a URL do Google Apps Script.");
+      const res = await fetch(state.webAppUrl, { method: "GET" });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.erro || "Erro ao ler planilha.");
+      return data.dados;
+    }
+
+    async function apiPost(acao, payload) {
+      if (!state.webAppUrl) throw new Error("Informe a URL do Google Apps Script.");
+      const res = await fetch(state.webAppUrl, {
+        method: "POST",
+        body: JSON.stringify({ acao, payload })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.erro || "Erro ao salvar na planilha.");
+      return data.resultado;
+    }
+
+    async function sincronizarTudo() {
+      if (!state.webAppUrl) {
+        setSyncStatus("Sem URL configurada");
+        renderAll();
+        return;
+      }
+      try {
+        setSyncStatus("Sincronizando...");
+        const dados = await apiGet();
+        state.dados = {
+          perfil: dados.perfil || { altura_m: 1.75, meta_peso_kg: "", foto_url: "" },
+          fichas: dados.fichas || [],
+          exercicios: dados.exercicios || [],
+          fichaExercicios: dados.fichaExercicios || [],
+          historico: dados.historico || [],
+          pesoImc: dados.pesoImc || []
+        };
+        if (state.dados.fichas.length > 0) {
+          const exists = state.dados.fichas.some(f => f.ficha_id === state.fichaSelecionadaId);
+          if (!exists) state.fichaSelecionadaId = state.dados.fichas[0].ficha_id;
+        }
+        saveState();
+        setSyncStatus("Sheets Sincronizado", true);
+        renderAll();
+        showToast("Dados atualizados do Google Sheets!");
+      } catch (err) {
+        setSyncStatus("Erro na sync");
+        showToast("Falha ao sincronizar: " + err.message);
+      }
+    }
+
+    function mudarVisao(visao) {
+      document.getElementById("viewTreinar").classList.toggle("hidden", visao !== "treinar");
+      document.getElementById("viewHistorico").classList.toggle("hidden", visao !== "historico");
+      document.getElementById("viewFichas").classList.toggle("hidden", visao !== "fichas");
+
+      document.getElementById("navTreinar").classList.toggle("active", visao === "treinar");
+      document.getElementById("navHistorico").classList.toggle("active", visao === "historico");
+      document.getElementById("navFichas").classList.toggle("active", visao === "fichas");
+
+      if (visao === "historico") renderHistoricoEPeso();
+    }
+
+    function formatSeconds(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const hh = String(Math.floor(s / 3600)).padStart(2, "0");
+      const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+      const ss = String(s % 60).padStart(2, "0");
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function updateTimerDisplay() {
+      document.getElementById("timerDisplay").textContent = formatSeconds(state.segundosCorridos);
+    }
+
+    function iniciarTimer() {
+      if (timerId) return;
+      timerId = setInterval(() => {
+        state.segundosCorridos += 1;
+        updateTimerDisplay();
+        if (state.segundosCorridos % 5 === 0) saveState();
+      }, 1000);
+    }
+
+    function pausarTimer() {
+      clearInterval(timerId);
+      timerId = null;
+      saveState();
+    }
+
+    function zerarTimer() {
+      pausarTimer();
+      state.segundosCorridos = 0;
+      updateTimerDisplay();
+      saveState();
+    }
+
+    function extractYoutubeId(url) {
+      if (!url) return null;
+      const m = String(url).match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    function renderMedia(ex) {
+      if (!ex || !ex.url_midia || ex.tipo_midia === "nenhum") return "";
+      if (ex.tipo_midia === "imagem") {
+        return `<div class="media-frame"><img src="${ex.url_midia}" alt="${ex.nome_exercicio}" loading="lazy" /></div>`;
+      }
+      if (ex.tipo_midia === "video") {
+        return `<div class="media-frame"><video src="${ex.url_midia}" controls playsinline loop muted></video></div>`;
+      }
+      if (ex.tipo_midia === "youtube") {
+        const ytId = extractYoutubeId(ex.url_midia);
+        if (!ytId) return `<div class="item-obs">Link: ${ex.url_midia}</div>`;
+        return `<div class="media-frame"><iframe src="https://www.youtube.com/embed/${ytId}" allowfullscreen></iframe></div>`;
+      }
+      return "";
+    }
+
+    function getFichaAtual() {
+      return state.dados.fichas.find(f => f.ficha_id === state.fichaSelecionadaId) || state.dados.fichas[0] || null;
+    }
+
+    function getExercicioCatalogo(exercicioId) {
+      return state.dados.exercicios.find(e => String(e.exercicio_id) === String(exercicioId)) || null;
+    }
+
+    function getTipoDoItem(vinculo, cat) {
+      if (vinculo && vinculo.tipo_item) return String(vinculo.tipo_item).toLowerCase();
+      if (cat && cat.tipo_item) return String(cat.tipo_item).toLowerCase();
+      if (cat && String(cat.grupo_muscular || "").toLowerCase() === "cardio") return "cardio";
+      return "musculacao";
+    }
+
+    function marcarCheck(vinculoId, status) {
+      if (state.statusSessao[vinculoId] === status) {
+        delete state.statusSessao[vinculoId];
+      } else {
+        state.statusSessao[vinculoId] = status;
+      }
+      saveState();
+      renderTreinoAtual();
+    }
+
+    function limparChecksSessao() {
+      state.statusSessao = {};
+      saveState();
+      renderTreinoAtual();
+    }
+
+    function toggleMedia(vinculoId) {
+      mediaOpen[vinculoId] = !mediaOpen[vinculoId];
+      renderTreinoAtual();
+    }
+
+    function renderTreinoAtual() {
+      const ficha = getFichaAtual();
+      const select = document.getElementById("fichaTreinoSelect");
+      select.innerHTML = "";
+      state.dados.fichas.forEach(f => {
+        const opt = document.createElement("option");
+        opt.value = f.ficha_id;
+        opt.textContent = `${f.nome_ficha}${f.foco ? " — " + f.foco : ""}`;
+        opt.selected = ficha && f.ficha_id === ficha.ficha_id;
+        select.appendChild(opt);
+      });
+
+      select.onchange = (e) => {
+        state.fichaSelecionadaId = e.target.value;
+        saveState();
+        renderTreinoAtual();
+      };
+
+      const metaEl = document.getElementById("metaSemanalInfo");
+      metaEl.textContent = ficha ? `${ficha.vezes_semana || 1}x / semana` : "—";
+
+      const container = document.getElementById("listaTreinoAtual");
+      const resumoEl = document.getElementById("resumoTreinoAtual");
+
+      if (!ficha) {
+        resumoEl.textContent = "";
+        container.innerHTML = `<div class="empty">Nenhuma ficha encontrada. Crie uma na aba "Fichas &amp; Perfil" ou sincronize sua planilha.</div>`;
+        return;
+      }
+
+      const vinculos = state.dados.fichaExercicios
+        .filter(v => String(v.ficha_id) === String(ficha.ficha_id))
+        .sort((a, b) => Number(a.ordem || 99) - Number(b.ordem || 99));
+
+      if (!vinculos.length) {
+        resumoEl.textContent = "0 itens na ficha";
+        container.innerHTML = `<div class="empty">Esta ficha ainda não tem exercícios ou cardio vinculados. Vá na aba "Fichas &amp; Perfil" para adicionar.</div>`;
+        return;
+      }
+
+      let feitos = 0;
+      let pulados = 0;
+      vinculos.forEach(v => {
+        const st = state.statusSessao[v.vinculo_id];
+        if (st === "Feito") feitos++;
+        if (st === "Pulado") pulados++;
+      });
+      const pendentes = vinculos.length - feitos - pulados;
+      resumoEl.textContent = `Feitos: ${feitos} • Pulados: ${pulados} • Pendentes: ${pendentes}`;
+
+      container.innerHTML = vinculos.map(v => {
+        const cat = getExercicioCatalogo(v.exercicio_id);
+        const nome = cat ? cat.nome_exercicio : v.exercicio_id;
+        const tipo = getTipoDoItem(v, cat);
+        const isCardio = tipo === "cardio";
+        const st = state.statusSessao[v.vinculo_id] || "Pendente";
+
+        const cargaAtual = state.cargaSessao[v.vinculo_id] !== undefined
+          ? state.cargaSessao[v.vinculo_id]
+          : (v.carga_padrao || "");
+
+        const velAtual = state.velSessao[v.vinculo_id] !== undefined
+          ? state.velSessao[v.vinculo_id]
+          : (v.velocidade_kmh || "");
+
+        const specText = isCardio
+          ? `Cardio • Tempo alvo: ${v.tempo_alvo_min || "—"} min • Vel. média alvo: ${v.velocidade_kmh || "—"} km/h`
+          : `${v.series || 3} séries × ${v.repeticoes || "10-12"} reps • Carga padrão: ${v.carga_padrao || "—"}`;
+
+        const temMidia = cat && cat.url_midia && cat.tipo_midia && cat.tipo_midia !== "nenhum";
+        const mostrarMidia = temMidia && !!mediaOpen[v.vinculo_id];
+
+        const statusClass = st === "Feito" ? "status-feito" : st === "Pulado" ? "status-pulado" : "";
+        const pillStatusClass = st === "Feito" ? "pill feito" : st === "Pulado" ? "pill pulado" : "pill";
+
+        return `
+          <div class="item-card ${isCardio ? "cardio-item" : ""} ${statusClass}">
+            <div class="item-top">
+              <div>
+                <span class="pill ${isCardio ? "orange" : ""}">${isCardio ? "Cardio" : "Musculação"}</span>
+                <div class="item-name" style="margin-top:4px;">${nome}</div>
+              </div>
+              <span class="${pillStatusClass}">${st}</span>
+            </div>
+
+            <div class="item-specs">${specText}</div>
+            ${cat && cat.observacao ? `<div class="item-obs">${cat.observacao}</div>` : ""}
+
+            <div class="grid" style="margin-top:10px; margin-bottom:0;">
+              ${isCardio ? `
+                <div>
+                  <label>Velocidade realizada (km/h)</label>
+                  <input type="number" step="0.1" value="${velAtual}" onchange="state.velSessao['${v.vinculo_id}']=this.value; saveState();" placeholder="Ex: 9.8" />
+                </div>
+              ` : `
+                <div>
+                  <label>Carga usada hoje</label>
+                  <input type="text" value="${cargaAtual}" onchange="state.cargaSessao['${v.vinculo_id}']=this.value; saveState();" placeholder="Ex: 32kg" />
+                </div>
+              `}
+            </div>
+
+            <div class="item-actions">
+              <button type="button" class="btn-black btn-sm" onclick="marcarCheck('${v.vinculo_id}', 'Feito')">✓ Feito</button>
+              <button type="button" class="btn-outline-orange btn-sm" onclick="marcarCheck('${v.vinculo_id}', 'Pulado')">↷ Pular</button>
+              ${temMidia ? `<button type="button" class="btn-outline btn-sm" onclick="toggleMedia('${v.vinculo_id}')">${mostrarMidia ? "Ocultar Vídeo/Foto" : "Ver Vídeo/Foto"}</button>` : ""}
+            </div>
+
+            ${mostrarMidia ? renderMedia(cat) : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function finalizarESalvarTreino() {
+      const ficha = getFichaAtual();
+      if (!ficha) return showToast("Selecione uma ficha.");
+
+      const vinculos = state.dados.fichaExercicios.filter(v => String(v.ficha_id) === String(ficha.ficha_id));
+      if (!vinculos.length) return showToast("Ficha sem exercícios para salvar.");
+
+      pausarTimer();
+      const agora = new Date();
+      const dataStr = agora.toISOString().slice(0, 10);
+      const horaStr = agora.toTimeString().slice(0, 5);
+      const sessaoId = "S-" + Date.now();
+
+      const itens = vinculos.map(v => {
+        const cat = getExercicioCatalogo(v.exercicio_id);
+        const isCardio = getTipoDoItem(v, cat) === "cardio";
+        return {
+          exercicio_id: v.exercicio_id,
+          nome_exercicio: cat ? cat.nome_exercicio : v.exercicio_id,
+          tipo_item: isCardio ? "cardio" : "musculacao",
+          status: state.statusSessao[v.vinculo_id] || "Pendente",
+          carga_usada: isCardio ? "" : (state.cargaSessao[v.vinculo_id] ?? v.carga_padrao ?? ""),
+          velocidade_kmh: isCardio ? (state.velSessao[v.vinculo_id] ?? v.velocidade_kmh ?? "") : ""
+        };
+      });
+
+      const payload = {
+        sessao_id: sessaoId,
+        data: dataStr,
+        hora_inicio: horaStr,
+        ficha_id: ficha.ficha_id,
+        nome_ficha: ficha.nome_ficha,
+        tempo_total_seg: state.segundosCorridos,
+        tempo_formatado: formatSeconds(state.segundosCorridos),
+        itens
+      };
+
+      try {
+        setSyncStatus("Salvando treino...");
+        await apiPost("salvar_sessao_treino", payload);
+        setSyncStatus("Sheets Sincronizado", true);
+        showToast("Treino salvo no Google Sheets!");
+        state.statusSessao = {};
+        state.cargaSessao = {};
+        state.velSessao = {};
+        zerarTimer();
+        await sincronizarTudo();
+      } catch (err) {
+        setSyncStatus("Erro ao salvar");
+        showToast("Erro ao salvar treino: " + err.message);
+      }
+    }
+
+    function classificarImc(imc) {
+      if (imc < 18.5) return "Abaixo do peso";
+      if (imc < 25) return "Peso normal";
+      if (imc < 30) return "Sobrepeso";
+      if (imc < 35) return "Obesidade grau I";
+      if (imc < 40) return "Obesidade grau II";
+      return "Obesidade grau III";
+    }
+
+    async function handleRegistrarPeso(e) {
+      e.preventDefault();
+      const data = document.getElementById("pesoData").value;
+      const pesoKg = Number(document.getElementById("pesoKg").value);
+      const obs = document.getElementById("pesoObs").value.trim();
+      const alturaM = Number(state.dados.perfil.altura_m || 1.75);
+
+      if (!pesoKg || pesoKg <= 0) return showToast("Informe um peso válido.");
+
+      try {
+        setSyncStatus("Salvando peso...");
+        await apiPost("registrar_peso", {
+          data,
+          peso_kg: pesoKg,
+          altura_m: alturaM,
+          observacao: obs
+        });
+        setSyncStatus("Sheets Sincronizado", true);
+        showToast("Peso e IMC salvos!");
+        document.getElementById("pesoKg").value = "";
+        document.getElementById("pesoObs").value = "";
+        await sincronizarTudo();
+      } catch (err) {
+        setSyncStatus("Erro ao salvar");
+        showToast("Erro ao salvar peso: " + err.message);
+      }
+    }
+
+    function renderHistoricoEPeso() {
+      const registrosPeso = (state.dados.pesoImc || []).filter(r => Number(r.peso_kg) > 0);
+      const altura = Number(state.dados.perfil.altura_m || 1.75);
+
+      document.getElementById("kpiAltura").textContent = `${altura.toFixed(2)} m`;
+
+      if (registrosPeso.length > 0) {
+        const ultimo = registrosPeso[registrosPeso.length - 1];
+        const pesoNum = Number(ultimo.peso_kg);
+        const imcNum = ultimo.imc !== "" && ultimo.imc !== undefined
+          ? Number(ultimo.imc)
+          : Number((pesoNum / (altura * altura)).toFixed(2));
+
+        document.getElementById("kpiPeso").textContent = `${pesoNum.toFixed(1)} kg`;
+        document.getElementById("kpiImc").textContent = imcNum.toFixed(2);
+        document.getElementById("kpiClassificacao").textContent = ultimo.classificacao || classificarImc(imcNum);
+      } else {
+        document.getElementById("kpiPeso").textContent = "—";
+        document.getElementById("kpiImc").textContent = "—";
+        document.getElementById("kpiClassificacao").textContent = "—";
+      }
+
+      renderChartsPesoImc(registrosPeso, altura);
+      renderListaHistorico();
+    }
+
+    function renderChartsPesoImc(registros, altura) {
+      if (typeof Chart === "undefined") return;
+
+      const labels = registros.map(r => String(r.data).slice(0, 10));
+      const pesos = registros.map(r => Number(r.peso_kg));
+      const imcs = registros.map(r => {
+        if (r.imc !== "" && r.imc !== undefined && !isNaN(Number(r.imc))) {
+          return Number(r.imc);
+        }
+        return Number((Number(r.peso_kg) / (altura * altura)).toFixed(2));
+      });
+
+      const ctxPeso = document.getElementById("chartPeso").getContext("2d");
+      const ctxImc = document.getElementById("chartImc").getContext("2d");
+
+      if (chartPesoInstance) chartPesoInstance.destroy();
+      if (chartImcInstance) chartImcInstance.destroy();
+
+      chartPesoInstance = new Chart(ctxPeso, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: "Peso (kg)",
+            data: pesos,
+            borderColor: "#111111",
+            backgroundColor: "rgba(17,17,17,0.08)",
+            borderWidth: 2.5,
+            tension: 0.25,
+            fill: true
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+      });
+
+      chartImcInstance = new Chart(ctxImc, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: "IMC",
+            data: imcs,
+            borderColor: "#ea580c",
+            backgroundColor: "rgba(234,88,12,0.12)",
+            borderWidth: 2.5,
+            tension: 0.25,
+            fill: true
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+      });
+    }
+
+    function renderListaHistorico() {
+      const rows = state.dados.historico || [];
+      const container = document.getElementById("listaHistorico");
+
+      if (!rows.length) {
+        container.innerHTML = `<div class="empty">Nenhum treino registrado no histórico ainda.</div>`;
+        return;
+      }
+
+      const gruposMap = new Map();
+      rows.forEach(r => {
+        const sid = r.sessao_id || `${r.data}-${r.nome_ficha}`;
+        if (!gruposMap.has(sid)) {
+          gruposMap.set(sid, {
+            sessao_id: sid,
+            data: String(r.data || "").slice(0, 10),
+            hora_inicio: r.hora_inicio || "",
+            nome_ficha: r.nome_ficha || r.ficha_id || "Treino",
+            tempo_formatado: r.tempo_formatado || formatSeconds(r.tempo_total_seg || 0),
+            itens: []
+          });
+        }
+        gruposMap.get(sid).itens.push(r);
+      });
+
+      const sessoes = Array.from(gruposMap.values()).reverse();
+
+      container.innerHTML = sessoes.map(s => {
+        const feitos = s.itens.filter(i => i.status === "Feito").length;
+        const pulados = s.itens.filter(i => i.status === "Pulado").length;
+        const resumoItens = s.itens.map(i => {
+          const extra = i.tipo_item === "cardio"
+            ? (i.velocidade_kmh ? ` (${i.velocidade_kmh} km/h)` : "")
+            : (i.carga_usada ? ` (${i.carga_usada})` : "");
+          return `${i.nome_exercicio}${extra}: <strong>${i.status}</strong>`;
+        }).join(" • ");
+
+        return `
+          <div class="history-card">
+            <div class="history-head">
+              <span>${s.data} ${s.hora_inicio ? "• " + s.hora_inicio : ""} — <span style="color:var(--orange);">${s.nome_ficha}</span></span>
+              <span>⏱ ${s.tempo_formatado} | ✓ ${feitos} | ↷ ${pulados}</span>
+            </div>
+            <div class="history-details">${resumoItens}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function getTipoSelecionadoCatalogo() {
+      const exId = document.getElementById("vincExercicioSelect").value;
+      const cat = getExercicioCatalogo(exId);
+      return getTipoDoItem(null, cat);
+    }
+
+    function aoSelecionarExercicioCatalogo() {
+      const tipo = getTipoSelecionadoCatalogo();
+      const isCardio = tipo === "cardio";
+
+      const badge = document.getElementById("badgeTipoDetectado");
+      badge.textContent = isCardio ? "Cardio" : "Musculação";
+      badge.className = isCardio ? "pill orange" : "pill";
+
+      document.getElementById("camposMusculacao").classList.toggle("hidden", isCardio);
+      document.getElementById("camposCardio").classList.toggle("hidden", !isCardio);
+    }
+
+    async function handleCriarFicha(e) {
+      e.preventDefault();
+      const codigo = document.getElementById("fichaCodigo").value.trim().toUpperCase();
+      const nome_ficha = document.getElementById("fichaNome").value.trim();
+      const foco = document.getElementById("fichaFoco").value.trim();
+      const vezes_semana = Number(document.getElementById("fichaVezes").value || 1);
+
+      try {
+        setSyncStatus("Salvando ficha...");
+        await apiPost("salvar_ficha", {
+          ficha_id: "F-" + codigo,
+          codigo,
+          nome_ficha,
+          foco,
+          vezes_semana,
+          ativa: "SIM"
+        });
+        document.getElementById("formFicha").reset();
+        document.getElementById("fichaVezes").value = 2;
+        showToast("Ficha criada na planilha!");
+        await sincronizarTudo();
+      } catch (err) {
+        showToast("Erro ao criar ficha: " + err.message);
+      }
+    }
+
+    async function handleVincularExercicio(e) {
+      e.preventDefault();
+      const ficha_id = document.getElementById("vincFichaSelect").value;
+      const exercicio_id = document.getElementById("vincExercicioSelect").value;
+      const tipo_item = getTipoSelecionadoCatalogo();
+      const ordem = Number(document.getElementById("vincOrdem").value || 1);
+
+      const payload = {
+        ficha_id,
+        exercicio_id,
+        tipo_item,
+        ordem,
+        series: document.getElementById("vincSeries").value || 3,
+        repeticoes: document.getElementById("vincReps").value || "10-12",
+        carga_padrao: document.getElementById("vincCarga").value.trim(),
+        tempo_alvo_min: document.getElementById("vincTempoMin").value || "",
+        velocidade_kmh: document.getElementById("vincVelKmh").value || ""
+      };
+
+      try {
+        setSyncStatus("Vinculando...");
+        await apiPost("vincular_exercicio", payload);
+        showToast("Item vinculado à ficha!");
+        await sincronizarTudo();
+      } catch (err) {
+        showToast("Erro ao vincular: " + err.message);
+      }
+    }
+
+    async function handleSalvarPerfil(e) {
+      e.preventDefault();
+      const altura_m = Number(document.getElementById("perfilAltura").value);
+      const meta_peso_kg = document.getElementById("perfilMeta").value;
+      const foto_url = document.getElementById("perfilFoto").value.trim();
+
+      try {
+        setSyncStatus("Salvando perfil...");
+        await apiPost("atualizar_perfil", { altura_m, meta_peso_kg, foto_url });
+        showToast("Perfil atualizado!");
+        await sincronizarTudo();
+      } catch (err) {
+        showToast("Erro ao salvar perfil: " + err.message);
+      }
+    }
+
+    function renderSelectsCadastro() {
+      const selFicha = document.getElementById("vincFichaSelect");
+      const selEx = document.getElementById("vincExercicioSelect");
+
+      selFicha.innerHTML = state.dados.fichas.map(f =>
+        `<option value="${f.ficha_id}">${f.nome_ficha} (${f.codigo || f.ficha_id})</option>`
+      ).join("");
+
+      selEx.innerHTML = state.dados.exercicios.map(ex => {
+        const tipo = getTipoDoItem(null, ex) === "cardio" ? "Cardio" : "Musculação";
+        return `<option value="${ex.exercicio_id}">[${tipo}] ${ex.nome_exercicio}${ex.grupo_muscular ? " — " + ex.grupo_muscular : ""}</option>`;
+      }).join("");
+
+      aoSelecionarExercicioCatalogo();
+
+      const perfil = state.dados.perfil || {};
+      document.getElementById("perfilAltura").value = perfil.altura_m || 1.75;
+      document.getElementById("perfilMeta").value = perfil.meta_peso_kg || "";
+      document.getElementById("perfilFoto").value = perfil.foto_url || "";
+
+      const avatarContainer = document.getElementById("avatarContainer");
+      if (perfil.foto_url) {
+        avatarContainer.outerHTML = `<img id="avatarContainer" class="avatar" src="${perfil.foto_url}" alt="Perfil" />`;
+      }
+    }
+
+    function renderAll() {
+      document.getElementById("webAppUrlInput").value = state.webAppUrl || "";
+      atualizarVisibilidadeConexao();
+      updateTimerDisplay();
+      renderTreinoAtual();
+      renderSelectsCadastro();
+      renderHistoricoEPeso();
+    }
+
+    document.getElementById("pesoData").value = new Date().toISOString().slice(0, 10);
+    renderAll();
+    if (state.webAppUrl) {
+      sincronizarTudo();
+    }
+  </script>
+</body>
+</html>
